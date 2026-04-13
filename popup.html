@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 420px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      color: #333;
+    }
+    h1 {
+      font-size: 16px;
+      margin: 0 0 16px 0;
+      color: #0a66c2;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #eee;
+      margin-bottom: 16px;
+    }
+    .tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      font-weight: 600;
+      color: #666;
+    }
+    .tab.active {
+      color: #0a66c2;
+      border-bottom-color: #0a66c2;
+    }
+    .tab:hover {
+      color: #0a66c2;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .section {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+    .delay-inputs {
+      display: flex;
+      gap: 12px;
+    }
+    .delay-inputs input {
+      width: 70px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .delay-inputs span {
+      line-height: 36px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-primary {
+      background: #0a66c2;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #004182;
+    }
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #666;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #444;
+    }
+    .btn-secondary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .btn-danger {
+      background: #cc0000;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #990000;
+    }
+    .btn-danger:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    #status {
+      padding: 12px;
+      background: #f5f5f5;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    #status.running {
+      background: #e6f3ff;
+      border: 1px solid #0a66c2;
+    }
+    #status.error {
+      background: #ffe6e6;
+      border: 1px solid #cc0000;
+    }
+    #status.success {
+      background: #e6ffe6;
+      border: 1px solid #00cc00;
+    }
+    .progress {
+      margin-top: 8px;
+      font-weight: 600;
+    }
+    .log {
+      margin-top: 8px;
+      max-height: 80px;
+      overflow-y: auto;
+      font-size: 11px;
+      color: #666;
+    }
+    .log-entry {
+      padding: 2px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .log-entry.success {
+      color: #00aa00;
+    }
+    .log-entry.error {
+      color: #cc0000;
+    }
+    .contact-list {
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    .contact-item {
+      padding: 6px 10px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .contact-item:last-child {
+      border-bottom: none;
+    }
+    .contact-item .name {
+      font-weight: 600;
+    }
+    .contact-item .remove {
+      color: #cc0000;
+      cursor: pointer;
+    }
+    .scrape-status {
+      padding: 8px;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .inline-row {
+      display: flex;
+      gap: 8px;
+    }
+    .inline-row input {
+      flex: 1;
+    }
+    .inline-row button {
+      width: auto;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>LinkedIn Connector</h1>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="search">Search Scraper</div>
+    <div class="tab" data-tab="csv">CSV Upload</div>
+    <div class="tab" data-tab="connect">Connect</div>
+  </div>
+
+  <!-- Search Scraper Tab -->
+  <div class="tab-content active" id="tab-search">
+    <div class="section">
+      <label>LinkedIn Search URL</label>
+      <div class="hint">Run a People search on LinkedIn, then paste the URL here</div>
+      <div class="inline-row">
+        <input type="url" id="searchUrl" placeholder="https://www.linkedin.com/search/results/people/?keywords=...">
+        <button id="scrapeBtn" class="btn-primary" style="width: 100px;">Scrape</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Max Profiles to Scrape</label>
+      <div class="hint">LinkedIn shows ~10 per page. Set limit to avoid rate limiting.</div>
+      <input type="number" id="scrapeLimit" value="100" min="10" max="1000" style="width: 100px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div id="scrapeStatus" class="scrape-status" style="display: none;">
+      <div id="scrapeStatusText">Scraping...</div>
+    </div>
+
+    <div class="section">
+      <label>Scraped Contacts (<span id="scrapedCount">0</span>)</label>
+      <div class="contact-list" id="scrapedContacts">
+        <div class="contact-item" style="color: #999;">No contacts scraped yet</div>
+      </div>
+      <button id="clearScrapedBtn" class="btn-secondary" disabled>Clear All</button>
+      <button id="exportCsvBtn" class="btn-secondary" disabled>Export CSV</button>
+    </div>
+  </div>
+
+  <!-- CSV Upload Tab -->
+  <div class="tab-content" id="tab-csv">
+    <div class="section">
+      <label>Upload CSV</label>
+      <div class="hint">Format: Name, LinkedIn URL (one per line)</div>
+      <input type="file" id="csvFile" accept=".csv">
+    </div>
+
+    <div class="section">
+      <label>Loaded Contacts (<span id="csvCount">0</span>)</label>
+      <div class="contact-list" id="csvContacts">
+        <div class="contact-item" style="color: #999;">No contacts loaded</div>
+      </div>
+      <button id="clearCsvBtn" class="btn-secondary" disabled>Clear All</button>
+    </div>
+  </div>
+
+  <!-- Connect Tab -->
+  <div class="tab-content" id="tab-connect">
+    <div class="section">
+      <label>Contacts to Connect (<span id="totalContacts">0</span>)</label>
+      <div class="hint">Combines scraped + CSV contacts</div>
+    </div>
+
+    <div class="section">
+      <label>Connection Message</label>
+      <div class="hint">Use {firstName} for personalisation. Max 300 chars.</div>
+      <textarea id="messageTemplate" placeholder="Hi {firstName}, I came across your profile and would love to connect. Always keen to expand my network with professionals in the space."></textarea>
+      <div id="charCount" style="text-align: right; font-size: 11px; color: #666;">0/300</div>
+    </div>
+
+    <div class="section">
+      <label>Delay Between Requests (seconds)</label>
+      <div class="delay-inputs">
+        <input type="number" id="minDelay" value="45" min="30" max="120">
+        <span>to</span>
+        <input type="number" id="maxDelay" value="90" min="30" max="180">
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Daily Limit</label>
+      <div class="hint">Recommended: 25-50 to stay safe</div>
+      <input type="number" id="dailyLimit" value="40" min="1" max="100" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <button id="startBtn" class="btn-primary" disabled>Start Connecting</button>
+    <button id="stopBtn" class="btn-danger" disabled>Stop</button>
+
+    <div id="status">
+      <div id="statusText">Ready. Scrape or upload contacts to begin.</div>
+      <div class="progress" id="progress"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
